@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 5.4.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"friedafu.github.io","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":false,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":true,"scrollpercent":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+  <meta name="description" content="Here&#39;s something encrypted, password is required to continue reading.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="云ECS+云Redis">
+<meta property="og:url" content="https://friedafu.github.io/2022/02/28/%E4%BA%91ECS+%E4%BA%91Redis/index.html">
+<meta property="og:site_name" content="Fu的个人博客">
+<meta property="og:description" content="Here&#39;s something encrypted, password is required to continue reading.">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2022-02-28T08:58:13.000Z">
+<meta property="article:modified_time" content="2022-03-30T14:59:18.000Z">
+<meta property="article:author" content="Jiachen Fu">
+<meta property="article:tag" content="Redis">
+<meta property="article:tag" content="阿里云">
+<meta property="article:tag" content="ECS">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://friedafu.github.io/2022/02/28/%E4%BA%91ECS+%E4%BA%91Redis/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-CN'
+  };
+</script>
+
+  <title>云ECS+云Redis | Fu的个人博客</title>
+  
+
+
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?c5f9fac7f066362ad06c84917a55ced1";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+	<a target="_blank" rel="noopener" href="https://github.com/jessicafjc" class="github-corner" aria-label="View source on GitHub"><svg width="80" height="80" viewBox="0 0 250 250" style="fill:#151513; color:#fff; position: absolute; top: 0; border: 0; right: 0;" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a><style>.github-corner:hover .octo-arm{animation:octocat-wave 560ms ease-in-out}@keyframes octocat-wave{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(-25deg)}40%,80%{transform:rotate(10deg)}}@media (max-width:500px){.github-corner:hover .octo-arm{animation:none}.github-corner .octo-arm{animation:octocat-wave 560ms ease-in-out}}</style>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">Fu的个人博客</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">发散、记录、实践、反思</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a>
+
+  </li>
+        <li class="menu-item menu-item-tags">
+
+    <a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">29</span></a>
+
+  </li>
+        <li class="menu-item menu-item-categories">
+
+    <a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">7</span></a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">24</span></a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜索..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://friedafu.github.io/2022/02/28/%E4%BA%91ECS+%E4%BA%91Redis/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.png">
+      <meta itemprop="name" content="Jiachen Fu">
+      <meta itemprop="description" content="一饮一啄莫非前定<br>兰因絮果必有来因">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Fu的个人博客">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          云ECS+云Redis
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2022-02-28 16:58:13" itemprop="dateCreated datePublished" datetime="2022-02-28T16:58:13+08:00">2022-02-28</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="far fa-calendar-check"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2022-03-30 22:59:18" itemprop="dateModified" datetime="2022-03-30T22:59:18+08:00">2022-03-30</time>
+              </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分类于</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/%E5%90%8E%E7%AB%AF%E5%BC%80%E5%8F%91/" itemprop="url" rel="index"><span itemprop="name">后端开发</span></a>
+                </span>
+            </span>
+
+          
+            <span id="/2022/02/28/%E4%BA%91ECS+%E4%BA%91Redis/" class="post-meta-item leancloud_visitors" data-flag-title="云ECS+云Redis" title="阅读次数">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-eye"></i>
+              </span>
+              <span class="post-meta-item-text">阅读次数：</span>
+              <span class="leancloud-visitors-count"></span>
+            </span>
+  
+  <span class="post-meta-item">
+    
+      <span class="post-meta-item-icon">
+        <i class="far fa-comment"></i>
+      </span>
+      <span class="post-meta-item-text">Valine：</span>
+    
+    <a title="valine" href="/2022/02/28/%E4%BA%91ECS+%E4%BA%91Redis/#valine-comments" itemprop="discussionUrl">
+      <span class="post-comments-count valine-comment-count" data-xid="/2022/02/28/%E4%BA%91ECS+%E4%BA%91Redis/" itemprop="commentCount"></span>
+    </a>
+  </span>
+  
+  
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <div class="hbe hbe-container" id="hexo-blog-encrypt" data-wpm="Oh, this is an invalid password. Check and try again, please." data-whm="OOPS, these decrypted content may changed, but you can still have a look.">
+  <script id="hbeData" type="hbeData" data-hmacdigest="95260a04d10894b079eeca11ded0b62646374b04c0e31f900a1d042a2491609b">41b535b75251d982879fbe3234d52c0e7edf87b96aeb0858f7affaeadbed6f66493141bdd7c5389c3da95aa715abc85426e7ef7ccae2694a1bb2d397dfa4b8039990fe5b030ba5896e7375bc79568c57fb079e253343d76251d65ec1cdac1c268c34eef98a51074b5ea9bebcaa8d560f2e6d5d5c20cae534d81c2bdf63e6dc7063b99b8f23cc86e4a6f8d09812cf61c92028bc18c834934d99076299a39f0a195235cb50a844bea179133aa5ec928d3ba817701e1d76c1f25edf397556dbf2b7d3b58ce1ee184b94d566c81f3dc2f01fba13c732de034337bf3dbdf6936fa2e8e9926e340ff0c9ec5f0e3844381d1417fb2b91dc22a6bfe544e61cfddb36941c7ab531b72c962b07098059f180613912bdcf6c060a900fe5517690b93ee5f737d552534e5dcc261fead001f77d022a4394245240aa8a906876d8bf3ff27b05d03893ebf58416c96826cd1ffd511deafde0396b919630e05107b15ebf506676ec3656ed310c8feb967424f257f5cfe8c39698c59a00256b4a3465c3884e3c4e1047163bd20e8b9fb0df49645daac53ec4f2887b912db92f00a6e4059c48f6b8b8a629687ff3c8cb55615e97a616eed091827c70b4c50caef72c0bac078ee63271ed49e070c7f5f5983c4d962e750a8f1aca99f4f7e9f89091972facc0178a9886f8991b3a1ca3f9f39d28b296f7ec6df76b140c8b201a0bc2b2fe2edf4445c3759645b7e64d4b239fb6ff672edc3c33c6f7a172d9674dc8959b309454816c2dd6c8ac24103da5837fbd7a7f3f675456d1af31f7f101a70aae307ceae98c2c9bfce339006b74f3931cb8318e77bc00b94d2571116eb3316321fba5e892609bb9fa0cc53fade0f7b3ad1d612e32db7cf628f5ef1431f41ebdea1845ba25f05a23396ac2ea0e692edee4a6b4ddc2bac57ccf1099f29bbb16d4075974bb4e90c5a7412ac6ffb6b7a63b7dd7ad0a9fcc5cf9d843b5e328e48d4ccc7102c9f6225d86c5b5a323561a4e433632ad08e7137ac617e1c4035246249c45c4d179e41a99a6d6dfd43e59f7f493061f8c645728eefcdcc254c061661eb921f1bd9eda184e57ad9fd62cd0be6f4bcef861634fbdfa0636f34cbf45d6cdb1026c4ff34cfd50aaedd1325089a81e5cf495e7f9083f02a50d3d39c9ae6f1346900152cbbb733f2dc85e4c6efcd0bea088844bdc8b60881e52de8ffe0f6ca48dbca507f71ff607910f93b495a8419efc62bbf9143cfe3dac326f89b1657187c4e86f236a1f93a765e76424629b1e534ec0154df95d99a5002a146847818d36d9acddb33bee71211220c6eec041c5f42ad4d3e45421c0b001974d02e2853f3984d5d1a7a336ac6e778a61ee61b1bee8f2031a6df5cf4ecfa9fdf3fec0066c6b4dd635a5de726611851e5ba712de4dd402bb3d17916c423e2b55e2fda5c4b24b68f0ce407f2ca94e069c9a515dcdc51fc063769cbe18522d37c3e6f6726eed095e85a7e66d28314fc8729c33de12f6edec7fa584120b90434ea724f761299a160b5c1a34c02bf1e5aeac42781ebba6dbe838274ea3c2ad6a10e8fdaeab870dae940b5fca49c61a6a6b5e656dba4315a664da12d582f47563a0f917961932957de10725e0c83eeb96c25c09764efc63e4aa73e812f963166da781ff1b941381352cba303c515d81ca7f5f2cfea87b157d0d980e88847c3b07dae9bf87e9016e5f5035ef4c20073f57928e4b5691e501db507fd79cf6c856b0eb6803dc3a20236f4ea54208c7992521be55a87c06168b5e3b9530a098435ed3318d08a313e0305383d9cf4a13b5fc27b4829f6099eb198b0a3090322c05737dce3e064192913f44068f6ee9797956f1ee46e8b3d6aa038f12e3714eef7dbdc40f01181d3449d533d84e253093bd40682376fe0eca69dc8d33f7cf054ec2ae4f8f76ad6d31951ec8bd3789fabc7245a44dd98c9ea1b61866e6dbd67fcc890523744abdb38b32bf9c76250cce9f5777b93bade906f06d1d065a7a337b818c09bf65fc3ba82beb0b7fd260435aff7f8e204bc47b0c61446b853e20b61af8ad8620eaf217ef69bae473c5a4db38d810abd9c4dd18f35bf7374d0a857e34b79ced4ee319627b7b65b793a5083715b0ba0873b377de557ad83b4fa670b264cf104b041857a710c6ee9af3bad6f61934a682eb3cb93a92560c313098c3c0a7f7888347c2d5af49bb75abc46786a532d65b5ef6c5dd1103771bdb2e334ee1e158430258f260ad940787737d4e164c7939c8800340968444a42b3ef504cc297ba43f2dbaddce01506b784d32ac1f7f09c475d62b47f32d80812e93e0554c81c7f49ed9b0bcd2b081038386249f4226dac6ae43c8b327c4cc77a7e5b573fabc823e4f1c6f34d8823b4b9b29501dcce2fcf928fbe8a7492339dd7cfaafa5a1240c4007408fc5a9c7678f44444cc39cc7916109ba8b89c9cb278378f561159f5e34ab92cf8f2f9b0af002a8a276c290ab2810ac79924e0d0ee9ee863a3f4653512bc79f85a2556f7c00bfc2e090e4ef84d4256d551bf64efb90d1b8b3e5a3fb284d4b790b9b1702163d8af56322995295995fd47b0566b2b731b071060b93ed2d6d0d85c383acc543bc4b21e663a1d1a36da1092fa3b63fb50fa5b68718705567f851e443c915fe4dd7f9793c5b4b09eb62516351b23b6b44c532b3c34afe79f84f8c1aaedb6a82bf7773bc16c3664c53959e1be8db150b3858cb43c6e6cb0f9f0271f72dfbfaf3cfd86389225d81dd355be09f117c5fc833cbf05cb6b61d4fe75b653931e6cc6961eba56f30e570dc07d86c9b4e91870dae96678084e2ac76736ef615077625443c61442e6f7a9a60467ccb22d4a1d5c31516d55666285b2cdf4e2f95abc305b6e7e66a81c2c1619d7ae722a9a95ce791dc305bbce95e88b2a57c8f691d55c974c48bc5e247735258f2a74265d0ccb3770e97884b067ab8e8565c0c4fa53ef04c4dff26d5cff74bb0eb97e67b8beff44e945bce70b643ce881a23736772459dd61dc619a2f69514021a4f824c2528c75ea7fc95631d72c9dc6626df847625671a</script>
+  <div class="hbe hbe-content">
+    <div class="hbe hbe-input hbe-input-default">
+      <input class="hbe hbe-input-field hbe-input-field-default" type="password" id="hbePass">
+      <label class="hbe hbe-input-label hbe-input-label-default" for="hbePass">
+        <span class="hbe hbe-input-label-content hbe-input-label-content-default">Hey, password is required here.</span>
+      </label>
+    </div>
+  </div>
+</div>
+<script data-pjax src="/lib/hbe.js"></script><link href="/css/hbe.style.css" rel="stylesheet" type="text/css">
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/Redis/" rel="tag"># Redis</a>
+              <a href="/tags/%E9%98%BF%E9%87%8C%E4%BA%91/" rel="tag"># 阿里云</a>
+              <a href="/tags/ECS/" rel="tag"># ECS</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/2022/02/25/%E5%88%9D%E6%8E%A2koa2/" rel="prev" title="初探koa2">
+      <i class="fa fa-chevron-left"></i> 初探koa2
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/2022/03/07/%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B%E7%94%A8Koa2+Redis+Mysql%E6%90%AD%E5%BB%BAAPI/" rel="next" title="从零开始用Koa2+Redis+Mysql搭建API">
+      从零开始用Koa2+Redis+Mysql搭建API <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <div class="comments" id="valine-comments"></div>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <ul class="sidebar-nav motion-element">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <!--noindex-->
+      <div class="post-toc-wrap sidebar-panel">
+      </div>
+      <!--/noindex-->
+
+      <div class="site-overview-wrap sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Jiachen Fu"
+      src="/images/avatar.png">
+  <p class="site-author-name" itemprop="name">Jiachen Fu</p>
+  <div class="site-description" itemprop="description">一饮一啄莫非前定<br>兰因絮果必有来因</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">24</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+          
+        <span class="site-state-item-count">7</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+          
+        <span class="site-state-item-count">29</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author motion-element">
+      <span class="links-of-author-item">
+        <a href="https://github.com/jessicafjc" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;jessicafjc" rel="noopener" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:jiabao510834504@126.com" title="E-Mail → mailto:jiabao510834504@126.com" rel="noopener" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+
+
+
+      </div>
+        <div class="back-to-top motion-element">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="with-love">
+    <i class="fa fa-heart"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">Jiachen Fu</span>
+</div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+  
+
+
+<script>
+NexT.utils.loadComments(document.querySelector('#valine-comments'), () => {
+  NexT.utils.getScript('https://cdn.jsdelivr.net/npm/valine@1.4.16/dist/Valine.min.js', () => {
+    var GUEST = ['nick', 'mail', 'link'];
+    var guest = 'nick,mail,link';
+    guest = guest.split(',').filter(item => {
+      return GUEST.includes(item);
+    });
+    new Valine({
+      el         : '#valine-comments',
+      verify     : false,
+      notify     : false,
+      appId      : 'tgi6ISLLEFHc8j1JTQYi46rp-MdYXbMMI',
+      appKey     : 'xNrKGKmPLCdqLVeTt62MDupa',
+      placeholder: "顺便聊聊吧 O(∩_∩)O",
+      avatar     : 'mp',
+      meta       : guest,
+      pageSize   : '10' || 10,
+      visitor    : true,
+      lang       : 'zh-cn' || 'zh-cn',
+      path       : location.pathname,
+      recordIP   : false,
+      serverURLs : 'https://tgi6isll.api.lncldglobal.com'
+    });
+  }, window.Valine);
+});
+</script>
+
+<script src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"pluginModelPath":"assets/","model":{"jsonPath":"/live2dw/assets/hijiki.model.json"},"display":{"position":"right","width":150,"height":300},"mobile":{"show":true},"log":false,"pluginJsPath":"lib/","pluginRootPath":"live2dw/","tagMode":false});</script></body>
+</html>
